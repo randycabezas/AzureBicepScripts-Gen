@@ -1,5 +1,6 @@
 param location string
 param appServiceAppName string
+param appServicePlanName string = 'rc-${uniqueString(string(utcNow()))}-asp'
 
 @allowed([
   'Prod'
@@ -7,7 +8,6 @@ param appServiceAppName string
 ])
 param environmentType string
 
-var appServicePlanName = 'ltoy-product-launch-plan0'
 var appServicePlanSkuName = (environmentType == 'prod') ? 'P2v3' : 'F1'
 
 resource appServicePlan 'Microsoft.Web/serverfarms@2024-04-01' = {

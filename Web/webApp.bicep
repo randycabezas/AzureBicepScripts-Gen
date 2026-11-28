@@ -28,6 +28,7 @@ module appService 'modules/appService.bicep' = {
     location: location
     appServiceAppName: appServiceAppName
     environmentType: environmentType
+    // appServicePlanName: 'ENTER_A_SERVICE_PLAN_NAME_or_ONE_WILL_BE_AUTO_GENERATED'
   }
 }
 
