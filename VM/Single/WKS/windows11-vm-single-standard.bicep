@@ -4,7 +4,7 @@ param location string = resourceGroup().location
 @description('Name of the virtual machine. The default is stable for this resource group.')
 @minLength(1)
 @maxLength(55)
-param virtualMachineName string = 'win11-${uniqueString(resourceGroup().id)}'
+param virtualMachineName string = 'win11-${uniqueString(utcNow())}'
 
 @description('Windows 11-capable AMD D-series size (2 vCPUs, 8 GiB). Requires DASv5 quota in the selected region. optional: Standard_B2als_v2')
 param virtualMachineSize string = 'Standard_D2as_v5'
