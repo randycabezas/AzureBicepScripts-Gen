@@ -21,10 +21,28 @@ param adminPassword string
 @description('Optional public IPv4 CIDR allowed to connect over RDP. If empty, no inbound RDP allow rule is created.')
 param allowedRdpSourceIp string = ''
 
+@description('Name of Network Security Group to Assign')
+param vmNSG string = '${virtualMachineName}-nsg'
+
+@description('Name of Virtual Network to Assign')
+param vmVNET string = '${virtualMachineName}-vnet'
+
+@description('Name of Public IP Address to Assign')
+param vmPIP string = '${virtualMachineName}-pip'
+
+@description('Name of Network Interface Connection to Assign')
+param vmNIC string = '${virtualMachineName}-nic'
+
+@description('The Windows version for the VM. This will pick a fully patched image of this given Windows version.')
+@allowed([
+  'win11-25h2-pro'
+])
+param OSVersion string = 'win11-25h2-pro'
+
 var computerName = take(replace(virtualMachineName, '-', ''), 15)
 
 resource nsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = {
-  name: '${virtualMachineName}-nsg'
+  name: vmNSG
   location: location
   properties: {
     securityRules: empty(allowedRdpSourceIp) ? [] : [
@@ -46,7 +64,7 @@ resource nsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = {
 }
 
 resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
-  name: '${virtualMachineName}-vnet'
+  name: vmVNET
   location: location
   properties: {
     addressSpace: {
@@ -61,12 +79,12 @@ resource subnet 'Microsoft.Network/virtualNetworks/subnets@2024-01-01' = {
   parent: vnet
   name: 'default'
   properties: {
-    addressPrefix: '10.0.0.0/24'
+    addressPrefix: '10.0.100.0/24'
   }
 }
 
 resource publicIp 'Microsoft.Network/publicIPAddresses@2024-01-01' = {
-  name: '${virtualMachineName}-pip'
+  name: vmPIP
   location: location
   sku: {
     name: 'Standard'
@@ -77,7 +95,7 @@ resource publicIp 'Microsoft.Network/publicIPAddresses@2024-01-01' = {
 }
 
 resource nic 'Microsoft.Network/networkInterfaces@2024-01-01' = {
-  name: '${virtualMachineName}-nic'
+  name: vmNIC
   location: location
   properties: {
     networkSecurityGroup: {
@@ -111,7 +129,7 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
       imageReference: {
         publisher: 'microsoftwindowsdesktop'
         offer: 'windows-11'
-        sku: 'win11-25h2-pro'
+        sku: OSVersion
         version: 'latest'
       }
       osDisk: {

@@ -6,12 +6,44 @@ A collection of Azure Bicep templates and a PowerShell helper for deploying temp
 
 | Path | Description |
 | --- | --- |
-| `loadbicep.ps1` | Interactive PowerShell deployment helper. Selects a resource group and Bicep or ARM JSON template, validates it, and requests confirmation before deployment. |
-| `loadvariables.ps1` | Console menu for setting required Windows VM inputs (administrator username and password), an optional allowed RDP source CIDR, and optional default Azure location. |
-| `Storage/storage.bicep` | Creates a StorageV2 account and deploys a blob service and container through `Storage/Modules/container.bicep`. |
-| `Storage/Modules/fileshare.bicep` | Standalone Module that can be used inside a main bicep or run alone using parameters needed like Storage account and File Share name. |
-| `Web/webApp.bicep` | Creates a storage account and deploys an App Service through `Web/Modules/appService.bicep`. |
+| `loadbicep.ps1` | Interactive Azure PowerShell deployment helper. Selects a subscription context and resource group, optionally browses for a template and parameter file, validates the deployment, and requests confirmation unless `-Force` is used. |
+| `loadvariables.ps1` | Dot-sourceable console menu for configuring the VM administrator username and password, optional allowed RDP CIDR, and optional default Azure location in the current PowerShell process. |
+| `Storage/storage.bicep` | Creates a StorageV2 account and deploys a default blob service and container through `Storage/Modules/container.bicep`. |
+| `Storage/Modules/container.bicep` | Creates a blob service and blob container under an existing storage account. |
+| `Storage/Modules/fileshare.bicep` | Creates a file share in an existing storage account. It can be run standalone or used from another template. |
+| `Web/webApp.bicep` | Creates a storage account and deploys an App Service plan and web app through `Web/Modules/appService.bicep`. |
 | `LICENSE` | MIT License. |
+
+## Virtual machine templates
+
+VM templates are organized by deployment size and operating-system role.
+
+### Ready to use
+
+| Path | Description |
+| --- | --- |
+| `VM/Single/SRV/2025dceg2-vm-single-standard.bicep` | Single Windows Server 2025 Datacenter VM with Trusted Launch, VNet, subnet, NSG, standard static public IP, and NIC. |
+| `VM/Single/SRV/2025dceg2-vm-single-standard.bicepparam` | Environment-variable-backed parameter file for the Windows Server 2025 template. |
+| `VM/Single/WKS/windows11-vm-single-standard.bicep` | Single Windows 11 Pro VM with Trusted Launch, VNet, subnet, NSG, standard static public IP, and NIC. |
+| `VM/Single/WKS/windows11-vm-single-standard.bicepparam` | Environment-variable-backed parameter file for the Windows 11 template. |
+
+The ready VM templates use these environment variables:
+
+- `VM_ADMIN_USERNAME`: administrator username.
+- `VM_ADMIN_PASSWORD`: administrator password.
+- `VM_ALLOWED_RDP_SOURCE_IP`: optional IPv4 CIDR allowed to use RDP; use an empty or unset value to omit the RDP rule.
+
+Both parameter files override the template's default VM size with `Standard_B2als_v2`.
+
+### Additional VM areas
+
+The following files are currently placeholders marked `// NOT READY` and should not be expected to deploy:
+
+| Area | Files |
+| --- | --- |
+| Single server | `VM/Single/SRV/2025dceg2-vm-single-iis.bicep`, `VM/Single/SRV/UbuntuLTS-vm-single-LAMP.bicep`, `VM/Single/SRV/UbuntuLTS-vm-single-standard.bicep` |
+| Multiple servers | `VM/Multi/SRV/2025dceg2-vm-2srv-VMSS-standard.bicep`, `VM/Multi/SRV/2025dceg2-vm-2srv-standalone-standard.bicep`, `VM/Multi/SRV/2025dceg2-vm-3srv-VMSS-standard.bicep`, `VM/Multi/SRV/2025dceg2-vm-3srv-standalone-standard.bicep`, `VM/Multi/SRV/UbuntuLTS-vm-2srv-standard.bicep`, `VM/Multi/SRV/UbuntuLTS-vm-3srv-standard.bicep` |
+| Multiple workstations | `VM/Multi/WKS/windows11-vm-3wks-standard.bicep` |
 
 ## Prerequisites
 
@@ -21,7 +53,7 @@ A collection of Azure Bicep templates and a PowerShell helper for deploying temp
 
 ## Deploy with the PowerShell helper
 
-See github https://github.com/randycabezas/AzurePowershellTemplates for latest version of this template.
+The latest related PowerShell templates are available in [randycabezas/AzurePowershellTemplates](https://github.com/randycabezas/AzurePowershellTemplates).
 
 From this directory, run:
 
@@ -40,7 +72,16 @@ You can also supply values as parameters:
   -TemplateFile ".\Storage\storage.bicep"
 ```
 
-Other supported parameters include `TenantId`, `Location`, `EnvironmentTag`, and `Force`. `-Force` skips the helper's deployment confirmation prompt. `-WhatIf` can be used to preview the deployment action supported by the script.
+For a template that uses a Bicep parameter file, also pass:
+
+```powershell
+.\loadbicep.ps1 `
+  -ResourceGroupName "my-resource-group" `
+  -TemplateFile ".\VM\Single\WKS\windows11-vm-single-standard.bicep" `
+  -TemplateParameterFile ".\VM\Single\WKS\windows11-vm-single-standard.bicepparam"
+```
+
+Other supported parameters include `TenantId`, `Location`, `EnvironmentTag`, `TemplateParameterFile`, and `Force`. `-Force` skips the helper's deployment confirmation prompt. `-WhatIf` can be used to preview the deployment action supported by the script.
 
 ## Configure environment variables
 
