@@ -7,6 +7,7 @@ A collection of Azure Bicep templates and a PowerShell helper for deploying temp
 | Path | Description |
 | --- | --- |
 | `loadbicep.ps1` | Interactive PowerShell deployment helper. Selects a resource group and Bicep or ARM JSON template, validates it, and requests confirmation before deployment. |
+| `loadvariables.ps1` | Console menu for setting required Windows VM inputs (administrator username and password), an optional allowed RDP source CIDR, and optional default Azure location. |
 | `Storage/storage.bicep` | Creates a StorageV2 account and deploys a blob service and container through `Storage/Modules/container.bicep`. |
 | `Web/webApp.bicep` | Creates a storage account and deploys an App Service through `Web/Modules/appService.bicep`. |
 | `LICENSE` | MIT License. |
@@ -39,6 +40,16 @@ You can also supply values as parameters:
 ```
 
 Other supported parameters include `TenantId`, `Location`, `EnvironmentTag`, and `Force`. `-Force` skips the helper's deployment confirmation prompt. `-WhatIf` can be used to preview the deployment action supported by the script.
+
+## Configure environment variables
+
+The Windows 11 VM parameter file reads `VM_ADMIN_USERNAME` and `VM_ADMIN_PASSWORD` from the process environment. `VM_ALLOWED_RDP_SOURCE_IP` is optional. To configure the required credentials and optionally set the RDP source CIDR and default Azure location, dot-source the helper from your current PowerShell session:
+
+```powershell
+. .\loadvariables.ps1
+```
+
+Use the menu to enter the VM username and password. You may set an allowed RDP source as an IPv4 CIDR (for example, `203.0.113.10/32`) or leave it blank; when omitted, the template creates no inbound RDP allow rule. The password is entered as a secure prompt and is never displayed by the menu; however, it must be stored as plain text in the current process environment for Bicep to read it. Environment variables set in a child script do not persist in the calling shell, so use the dot-source form above when you need them for later commands in the same session.
 
 ## Deploy a template directly
 
