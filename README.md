@@ -8,6 +8,7 @@ A collection of Azure Bicep templates and a PowerShell helper for deploying temp
 | --- | --- |
 | `loadbicep.ps1` | Interactive PowerShell deployment helper. Selects a resource group and Bicep or ARM JSON template, validates it, and requests confirmation before deployment. |
 | `Storage/storage.bicep` | Creates a StorageV2 account and deploys a blob service and container through `Storage/Modules/container.bicep`. |
+| `Storage/Modules/fileshare.bicep` | Standalone Module that can be used inside a main bicep or run alone using parameters needed like Storage account and File Share name. |
 | `Web/webApp.bicep` | Creates a storage account and deploys an App Service through `Web/Modules/appService.bicep`. |
 | `LICENSE` | MIT License. |
 
