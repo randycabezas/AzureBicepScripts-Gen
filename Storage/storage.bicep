@@ -51,7 +51,7 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
 module saContainer 'Modules/container.bicep' = {
   name: 'saContainer'
   params : {
-    saName: storageAccountName
+    storageAcctName: storageAccountName
   }
 }
 

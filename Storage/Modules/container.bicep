@@ -6,7 +6,7 @@
 //
 // -----------------------------------------------------------------------------------------
 param storageContainerName string = 'rc-${uniqueString(string(utcNow()))}-sc'
-param saName string
+param storageAcctName string
 
 // Container name append default or pass parameter.
 param containerName string = 'default'
@@ -23,7 +23,7 @@ param containerName string = 'default'
 // }
 // Then the blob service must be:
 // resource blob 'Microsoft.Storage/storageAccounts/blobServices@2023-01-01' = {
-//   name: '${sa.name}/${containerName}' 
+//   name: '${storageAcctName}/${containerName}' 
 // // EXAMPLE: ---> name: 'rcbs-podzkzajeieyi/default'
 // }
 // This satisfies Azure’s requirement that the name and type have matching segment counts
@@ -31,7 +31,7 @@ param containerName string = 'default'
 // You may also try and set containerName to something dynamic if needed. In case of multiple
 // blob services. If Not it will set to 'default'
 // -----------------------------------------------------------------------------------------
-param blobServiceName string = '${saName}/${containerName}'
+param blobServiceName string = '${storageAcctName}/${containerName}'
 
 // Create the default blob service
 resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2022-09-01' = {
