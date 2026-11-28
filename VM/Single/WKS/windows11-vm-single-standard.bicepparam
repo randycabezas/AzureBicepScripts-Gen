@@ -5,3 +5,6 @@ using './windows11-vm-single-standard.bicep'
 param adminUsername = readEnvironmentVariable('VM_ADMIN_USERNAME')
 param adminPassword = readEnvironmentVariable('VM_ADMIN_PASSWORD')
 param allowedRdpSourceIp = readEnvironmentVariable('VM_ALLOWED_RDP_SOURCE_IP', '')
+param virtualMachineSize ='Standard_B2als_v2' 
+param virtualMachineName = 'test-vm1'
+// Use: Standard_B2als_v2

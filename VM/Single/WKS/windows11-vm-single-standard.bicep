@@ -6,8 +6,8 @@ param location string = resourceGroup().location
 @maxLength(55)
 param virtualMachineName string = 'win11-${uniqueString(resourceGroup().id)}'
 
-@description('Virtual machine size.')
-param virtualMachineSize string = 'Standard_D2s_v5'
+@description('Windows 11-capable AMD D-series size (2 vCPUs, 8 GiB). Requires DASv5 quota in the selected region. optional: Standard_B2als_v2')
+param virtualMachineSize string = 'Standard_D2as_v5'
 
 @description('Local administrator username.')
 @minLength(1)
@@ -16,8 +16,6 @@ param adminUsername string
 
 @secure()
 @description('Local administrator password.')
-@minLength(12)
-@maxLength(123)
 param adminPassword string
 
 @description('Optional public IPv4 CIDR allowed to connect over RDP. If empty, no inbound RDP allow rule is created.')
@@ -146,6 +144,11 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   }
 }
 
+output vmName string = vm.name
+output vmComputerName string = vm.properties.osProfile.computerName
 output vmId string = vm.id
+output vmLocation string = vm.location
+output vmAdminUser string = vm.properties.osProfile.adminUsername
+output vmOSVersion string = vm.properties.storageProfile.imageReference.sku
 output vmPublicIp string = publicIp.properties.ipAddress
 output vmPrivateIp string = nic.properties.ipConfigurations[0].properties.privateIPAddress

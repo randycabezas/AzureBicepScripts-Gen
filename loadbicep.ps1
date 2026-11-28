@@ -35,10 +35,12 @@ WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
     Optional. Defaults to 'Dev' so that things are not marked as Prod all the time.
 .PARAMETER TemplateFile
     Optional. In case you need to load a file.
+.PARAMETER TemplateParameterFile
+    Optional. Path to a Bicep parameter file (.bicepparam) or ARM JSON parameters file.
 .PARAMETER Force
     Optional. Will skip confirmation when deploying.
 .EXAMPLE
-    .\loadbicep.ps1 -SubscriptionId "00000000-0000-0000-0000-000000000000" -Verbose
+    .\loadbicep.ps1 -TemplateFile ".\main.bicep" -TemplateParameterFile ".\main.bicepparam"
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -62,6 +64,9 @@ param (
 
     [Parameter(Mandatory = $false)]
     [string]$TemplateFile,
+
+    [Parameter(Mandatory = $false)]
+    [string]$TemplateParameterFile,
 
     [Parameter(Mandatory = $false)]
     [switch]$Force
@@ -260,6 +265,16 @@ try {
         throw "Bicep file not found at path: '$TemplateFile'"
     }
 
+    $templateParameterFileArgument = @{}
+    if ($TemplateParameterFile) {
+        if (-not (Test-Path -Path $TemplateParameterFile -PathType Leaf)) {
+            throw "Bicep parameter file not found at path: '$TemplateParameterFile'"
+        }
+
+        $templateParameterFileItem = Get-Item -Path $TemplateParameterFile
+        $templateParameterFileArgument['TemplateParameterFile'] = $templateParameterFileItem.FullName
+    }
+
     # --- Step C: Validate & Deploy Bicep Template ---
     $bicepFileItem  = Get-Item -Path $TemplateFile
     $deploymentName = "$($bicepFileItem.BaseName)-$Timestamp"
@@ -268,13 +283,17 @@ try {
     Write-Host "  Subscription   : $CurrentSubName ($CurrentSubscriptionId)"
     Write-Host "  Resource Group : $ResourceGroupName ($Location)"
     Write-Host "  Bicep File     : $($bicepFileItem.FullName)"
+    if ($templateParameterFileArgument.Count -gt 0) {
+        Write-Host "  Parameters File: $($templateParameterFileArgument['TemplateParameterFile'])"
+    }
     Write-Host "  Deployment Name: $deploymentName"
 
     # Run pre-flight validation before deploying
     Write-Host "`nValidating Bicep template against Azure..." -ForegroundColor Cyan
     $validationErrors = Test-AzResourceGroupDeployment `
         -ResourceGroupName $ResourceGroupName `
-        -TemplateFile $bicepFileItem.FullName
+        -TemplateFile $bicepFileItem.FullName `
+        @templateParameterFileArgument
 
     if ($validationErrors) {
         $errorDetails = $validationErrors | Out-String
@@ -304,6 +323,7 @@ try {
             -Name $deploymentName `
             -ResourceGroupName $ResourceGroupName `
             -TemplateFile $bicepFileItem.FullName `
+            @templateParameterFileArgument `
             -Verbose
 
         Write-Host "`nDeployment Succeeded!" -ForegroundColor Green

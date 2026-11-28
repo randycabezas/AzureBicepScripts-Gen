@@ -52,6 +52,8 @@ The Windows 11 VM parameter file reads `VM_ADMIN_USERNAME` and `VM_ADMIN_PASSWOR
 
 Use the menu to enter the VM username and password. You may set an allowed RDP source as an IPv4 CIDR (for example, `203.0.113.10/32`) or leave it blank; when omitted, the template creates no inbound RDP allow rule. The password is entered as a secure prompt and is never displayed by the menu; however, it must be stored as plain text in the current process environment for Bicep to read it. Environment variables set in a child script do not persist in the calling shell, so use the dot-source form above when you need them for later commands in the same session.
 
+The Windows 11 VM template defaults to `Standard_D2as_v5` (2 vCPUs, 8 GiB), a Windows 11-compatible size in the DASv5 quota family. Azure for Students quota limits vary by subscription and region; check both the regional vCPU quota and the Standard DASv5 Family quota before deploying. You can override `virtualMachineSize` in the `.bicepparam` file if another Windows 11-supported size has available quota.
+
 ## Deploy a template directly
 
 Templates can also be deployed with Azure PowerShell, for example:
