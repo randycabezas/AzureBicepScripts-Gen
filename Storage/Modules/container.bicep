@@ -5,8 +5,8 @@
 // to generate a UNIQUE name each time this script runs.
 //
 // -----------------------------------------------------------------------------------------
-param storageContainerName string = 'rc-${uniqueString(string(utcNow()))}-sc'
 param storageAcctName string
+param storageContainerName string = 'rc-${storageAcctName}-sc'
 
 // Container name append default or pass parameter.
 param containerName string = 'default'

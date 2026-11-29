@@ -9,7 +9,7 @@ param storageAcctName string
 // Create a new file share name with limits 3-63 chars string
 @minLength(3)
 @maxLength(63)
-param fileShareName string
+param fileShareName string = 'files'
 
 // Container name append default or pass parameter.
 param containerName string = 'default'

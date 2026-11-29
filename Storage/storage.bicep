@@ -1,5 +1,6 @@
 param location string = resourceGroup().location
 param storageAccountName string = 'rc${uniqueString(string(utcNow()))}sa'
+// param fileShareName string
 
 @allowed([
   'Prod'
@@ -55,7 +56,16 @@ module saContainer 'Modules/container.bicep' = {
   }
 }
 
+// module fileShare 'Modules/fileshare.bicep' = {
+//   name: 'saFileShare'
+//   params : {
+//     storageAcctName: storageAccountName
+//     fileShareName: fileShareName
+//   }
+// }
+
 output storageAcctName string = storageAccount.name
 output containerName string = saContainer.outputs.containerName
 output blobServiceName string = saContainer.outputs.blobServiceName
 output storageContainerName string = saContainer.outputs.storageContainerName
+// output fileShareName string = fileShare.name

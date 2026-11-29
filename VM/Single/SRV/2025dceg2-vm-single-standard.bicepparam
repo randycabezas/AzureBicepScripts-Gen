@@ -2,8 +2,8 @@ using './2025dceg2-vm-single-standard.bicep'
 
 // Supply the required variables before building or deploying. The RDP source CIDR is optional.
 // Use the powershell script provided in this repository to se the values before running this script
-param adminUsername = readEnvironmentVariable('VM_ADMIN_USERNAME')
-param adminPassword = readEnvironmentVariable('VM_ADMIN_PASSWORD')
+param adminUsername = readEnvironmentVariable('VM_ADMIN_USERNAME', 'azureadmin')
+param adminPassword = readEnvironmentVariable('VM_ADMIN_PASSWORD', 'Testing123456')
 param allowedRdpSourceIp = readEnvironmentVariable('VM_ALLOWED_RDP_SOURCE_IP', '')
 param virtualMachineSize ='Standard_B2als_v2' 
 // param virtualMachineName = 'test-vm1'
