@@ -1,5 +1,5 @@
 param location string = resourceGroup().location
-param storageAccountName string = 'rc${uniqueString(string(utcNow()))}sa'
+param storageAccountName string = 'sa${uniqueString(string(utcNow()))}'
 // param fileShareName string
 
 @allowed([
@@ -8,6 +8,7 @@ param storageAccountName string = 'rc${uniqueString(string(utcNow()))}sa'
 ])
 param environmentType string = 'Dev'
 
+// Setting SKU based on the type of environment we are deploying to.
 var storageAccountSkuName = (environmentType == 'prod') ? 'Standard_GRS' : 'Standard_LRS'
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
@@ -56,6 +57,12 @@ module saContainer 'Modules/container.bicep' = {
   }
 }
 
+// ------- 
+// Load File Share module. This module may error due to timing.
+// Modification needed.
+//
+// -------
+//
 // module fileShare 'Modules/fileshare.bicep' = {
 //   name: 'saFileShare'
 //   params : {

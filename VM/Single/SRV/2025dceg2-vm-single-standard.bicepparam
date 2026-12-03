@@ -6,6 +6,12 @@ param adminUsername = readEnvironmentVariable('VM_ADMIN_USERNAME', 'azureadmin')
 param adminPassword = readEnvironmentVariable('VM_ADMIN_PASSWORD', 'Testing123456')
 param allowedRdpSourceIp = readEnvironmentVariable('VM_ALLOWED_RDP_SOURCE_IP', '')
 param virtualMachineSize ='Standard_B2als_v2' 
+
+// -----
+// Additional Parameters for this Bicep.
+//
+// -----
+//
 // param virtualMachineName = 'test-vm1'
 // param vmNSG = 'rc-ncus-nsg-01'
 // param vmVNET = 'rc-ncus-vnet-01'
